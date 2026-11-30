@@ -6,6 +6,7 @@ from http.client import HTTPConnection
 import os
 from pathlib import Path
 import socket
+import sqlite3
 from subprocess import DEVNULL, Popen, run
 import tempfile
 import time
@@ -185,6 +186,24 @@ def verify():
         finally:
             server.terminate()
             server.wait(8)
+
+        # Seed a separate database so the ordinary workflow is also tested.
+        demo_path = Path(directory) / "demo.db"
+        demo_env = {**env, "WAREHOUSE_DB": str(demo_path)}
+        demo_command = [php, "init.php", "--demo"]
+        run(demo_command, env=demo_env, cwd=project_dir, check=True)
+        with sqlite3.connect(demo_path) as db:
+            assert db.execute("SELECT sku FROM products").fetchall() == [("P-01",)]
+            assert db.execute("SELECT code FROM locations ORDER BY code").fetchall() == [
+                ("A-01",), ("B-01",)
+            ]
+            db.execute("UPDATE products SET name = 'Custom name' WHERE sku = 'P-01'")
+        run(demo_command, env=demo_env, cwd=project_dir, check=True)
+        with sqlite3.connect(demo_path) as db:
+            assert db.execute("SELECT name FROM products").fetchall() == [("Custom name",)]
+            assert db.execute("SELECT COUNT(*) FROM locations").fetchone() == (2,)
+            assert db.execute("SELECT COUNT(*) FROM movements").fetchone() == (0,)
+        print("T12 repeatable demo setup: OK")
 
 
 if __name__ == "__main__":
