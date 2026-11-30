@@ -1,0 +1,9 @@
+# Local SQLite database and write-ahead log
+/warehouse.db
+/warehouse.db-shm
+/warehouse.db-wal
+/warehouse.db-journal
+
+# Local settings and Python cache
+/.env
+__pycache__/
