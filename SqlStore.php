@@ -17,15 +17,22 @@ final class SqlStore implements Store, Transaction
         $this->db->exec('PRAGMA busy_timeout=3000');
     }
 
-    public function initialize(): void
+    public function initialize(bool $withDemo = false): void
     {
         $this->db->exec('PRAGMA journal_mode=WAL');
         $schema = file_get_contents(__DIR__ . '/schema.sql');
         if ($schema === false) {
             throw new RuntimeException('Не удалось прочитать схему базы данных.');
         }
-        $this->transact(function (Transaction $tx) use ($schema) {
+        $demo = $withDemo ? file_get_contents(__DIR__ . '/demo.sql') : null;
+        if ($demo === false) {
+            throw new RuntimeException('Не удалось прочитать учебные данные.');
+        }
+        $this->transact(function (Transaction $tx) use ($schema, $demo) {
             $this->db->exec($schema);
+            if ($demo !== null) {
+                $this->db->exec($demo);
+            }
             return true;
         });
     }
