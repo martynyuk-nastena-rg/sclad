@@ -1,4 +1,4 @@
-"""Integration checks. Run from the project directory with Python 3."""
+"""Integration checks for the warehouse application. Run with Python 3."""
 import base64
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
@@ -42,6 +42,7 @@ class Document(HTMLParser):
 
 
 def verify():
+    project_dir = Path(__file__).resolve().parent
     passwords = {role: uuid4().hex for role in ("admin", "operator", "auditor")}
     with socket.socket() as first, socket.socket() as second:
         first.bind(("127.0.0.1", 0))
@@ -87,7 +88,7 @@ def verify():
     def launch(address=port):
         process = Popen(
             [php, "-S", f"127.0.0.1:{address}", "-t", "public", "public/index.php"],
-            env=env, stdout=DEVNULL, stderr=DEVNULL,
+            env=env, cwd=project_dir, stdout=DEVNULL, stderr=DEVNULL,
         )
         try:
             for _ in range(80):
@@ -111,7 +112,7 @@ def verify():
         env = {**os.environ, "PORT": str(port),
                "WAREHOUSE_DB": str(Path(directory) / "verify.db"),
                **{f"WAREHOUSE_{key.upper()}_PASSWORD": val for key, val in passwords.items()}}
-        run([php, "init.php"], env=env, check=True)
+        run([php, "init.php"], env=env, cwd=project_dir, check=True)
         server = launch()
         try:
             for group, code, name in [
