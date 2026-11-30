@@ -20,15 +20,38 @@ php init.php
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
-Для Windows можно задать те же переменные через `$env:WAREHOUSE_ADMIN_PASSWORD`,
-`$env:WAREHOUSE_OPERATOR_PASSWORD` и `$env:WAREHOUSE_AUDITOR_PASSWORD` в PowerShell.
-Каждый пароль должен быть длиной не менее 16 байт. Команды PHP выполняются так же.
-Если драйвер отсутствует, включите `extension=pdo_sqlite` в активном php.ini.
-В Visual Studio Code выберите «Файл → Открыть папку» и откройте корень проекта.
-В меню «Терминал → Создать терминал» выполните команды выше. Для проверки
-синтаксиса PHP при необходимости задайте полный путь к интерпретатору в настройке
-`php.validate.executablePath`. Для выполнения команд в терминале PHP должен
-быть в PATH, либо в командах нужно указать полный путь.
+### Запуск в VS Code на Windows
+
+Откройте в VS Code папку, в которой находится `init.php`, и выберите
+«Терминал → Создать терминал». В PowerShell проверьте PHP и драйвер:
+
+```powershell
+php -v
+php -m | Select-String pdo_sqlite
+```
+
+Если команда `php` не найдена, добавьте в PATH папку с `php.exe`.
+Если драйвер отсутствует, выполните `php --ini`, найдите активный `php.ini`
+и включите в нём `extension=pdo_sqlite`.
+
+В том же терминале задайте три разных пароля. Каждый пароль должен
+содержать не менее 16 байт. Сохраните значения для входа в браузере.
+
+```powershell
+$env:WAREHOUSE_ADMIN_PASSWORD = [guid]::NewGuid().ToString('N')
+$env:WAREHOUSE_OPERATOR_PASSWORD = [guid]::NewGuid().ToString('N')
+$env:WAREHOUSE_AUDITOR_PASSWORD = [guid]::NewGuid().ToString('N')
+
+$env:WAREHOUSE_ADMIN_PASSWORD
+$env:WAREHOUSE_OPERATOR_PASSWORD
+$env:WAREHOUSE_AUDITOR_PASSWORD
+
+php init.php
+php -S 127.0.0.1:8080 -t public public/index.php
+```
+
+Оставьте терминал открытым и перейдите на http://127.0.0.1:8080.
+Чтобы остановить сервер, нажмите Ctrl+C.
 
 При инициализации создаётся локальная база warehouse.db. Для отдельного файла
 задайте переменную WAREHOUSE_DB перед запуском init.php и сервера.
